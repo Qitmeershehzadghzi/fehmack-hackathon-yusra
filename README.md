@@ -1,6 +1,6 @@
 # Nexus — MERN Hackathon Starter
 
-Production-ready boilerplate for **any** hackathon project (LMS, healthcare, inventory, CRM…).
+Reusable MERN starter for local hackathon demos (LMS, healthcare, inventory, CRM).
 Auth + roles + CRUD + dashboard + uploads already done — sirf apna domain add karo.
 
 **Stack:** React 18 + Vite + Tailwind CSS · Express 4 + MongoDB (Mongoose) · JWT
@@ -13,8 +13,8 @@ Auth + roles + CRUD + dashboard + uploads already done — sirf apna domain add 
 
 ```bash
 cd backend
-npm install
-cp .env.example .env      # Windows Git Bash / macOS / Linux
+npm ci
+cp .env.example .env      # First setup only. PowerShell: Copy-Item .env.example .env
 npm run seed              # creates admin + demo user + 8 sample records
 npm run dev               # http://localhost:5000
 ```
@@ -23,7 +23,7 @@ npm run dev               # http://localhost:5000
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev               # http://localhost:5173
 ```
 
@@ -85,6 +85,7 @@ Base URL: `http://localhost:5000/api` · Protected routes need `Authorization: B
 | Method | Endpoint                | Access      | Description                                        |
 | ------ | ----------------------- | ----------- | -------------------------------------------------- |
 | GET    | `/health`               | public      | health check                                       |
+| GET    | `/ready`                | public      | MongoDB connection readiness                       |
 | POST   | `/auth/register`        | public      | sign up                                            |
 | POST   | `/auth/login`           | public      | login → token                                      |
 | GET    | `/auth/me`              | auth        | current user                                       |
@@ -123,7 +124,7 @@ patientAge: { type: Number, default: 0 },
 ```
 
 Validation me bhi add kar do (`backend/src/routes/item.routes.js`) aur controller ke
-`createItem` / `updateItem` ke `fields` array me naam daal do
+`createItem` payload aur `updateItem` ki `fields` list mein naam daal do
 (`backend/src/controllers/item.controller.js`).
 
 **2. Frontend me form update karo** — `frontend/src/components/records/RecordFormModal.jsx`
@@ -142,10 +143,56 @@ Bas — auth, filters, pagination, admin panel, dashboard sab automatically kaam
 
 ## 🔒 Production / deploy notes
 
-- `.env` me strong `JWT_SECRET` daalo aur `NODE_ENV=production` set karo.
+### Deployed setup (Vercel backend + Vercel frontend)
+
+| App      | URL                                                     |
+| -------- | ------------------------------------------------------- |
+| Frontend | `https://fehmack-hackathon-yusra-2jis.vercel.app`       |
+| Backend  | `https://fehmack-hackathon-yusra.vercel.app`            |
+| API base | `https://fehmack-hackathon-yusra.vercel.app/api`        |
+
+**Backend (Vercel project, Root Directory = `backend`)**
+
+`backend/vercel.json` + `backend/api/index.js` saare requests Express app ko route karte
+hain, aur Mongo connection serverless invocations ke beech cache rehta hai. Vercel ke
+Environment Variables me ye zaroor set karo:
+
+```env
+NODE_ENV=production
+MONGODB_URI=mongodb+srv://USER:PASS@cluster.mongodb.net/hackathon   # Atlas, localhost nahi chalega
+JWT_SECRET=<32+ random characters>
+CLIENT_URL=https://fehmack-hackathon-yusra-2jis.vercel.app,http://localhost:5173
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=admin123
+```
+
+Phir redeploy karo aur check karo: `GET /api/ready` → `{"success":true,"database":"connected"}`.
+`/api/ready` 404 de raha ho to purana build deploy hai — dobara deploy karna hoga.
+
+**Frontend (Vercel project, Root Directory = `frontend`)**
+
+```env
+VITE_API_URL=https://fehmack-hackathon-yusra.vercel.app/api
+```
+
+`/api` suffix optional hai — `api.js` khud add kar deta hai. Local dev ke liye
+`frontend/.env` me wahi URL rakho (deployed API) ya `/api` (local backend + Vite proxy).
+
+`frontend/vercel.json` SPA fallback deta hai: `/register`, `/dashboard`, `/records`,
+`/users` jaise client-side routes refresh karne pe **404 nahi**, `index.html` serve hote
+hain aur React Router page render kar deta hai.
+
+> Vercel ke serverless filesystem pe local uploads persist nahi hote (`/uploads` read-only hai),
+> isliye deployed app me image upload S3/Cloudinary jaise storage pe shift karna hoga.
+
+### General
+
 - Frontend deploy karte waqt `VITE_API_URL=https://your-api.com/api` set karo, warna
   relative `/api` use hoga (Vite proxy sirf dev me hai).
-- `CLIENT_URL` backend me frontend ka origin hona chahiye (CORS ke liye).
+- `CLIENT_URL` backend me frontend ke origin(s) hona chahiye (CORS ke liye); ek se zyada
+  origin comma se alag karo. `ALLOW_VERCEL_PREVIEWS=true` har `*.vercel.app` origin allow karta hai.
+- Set `TRUST_PROXY_HOPS` only if your deployment has a known, fixed number of trusted proxy hops.
+- `/uploads` serves public demo files. Keep private documents and real patient data out of this folder.
 - Uploads local disk pe hain — deploy pe S3/Cloudinary use karna better hai.
 
 ### Windows note (rollup build fix)
@@ -159,3 +206,15 @@ Is machine ki Application Control policy native rollup binary block kar rahi thi
 
 Normal machine pe ise hata sakte ho (`npm install` ke baad). Build:
 `npm run build` → `frontend/dist`.
+
+## Windows demo preflight
+
+- Start MongoDB and check the URI in backend/.env. For a Windows MongoDB service, use Services to check that MongoDB is running.
+- Start backend and frontend in separate terminals using the commands above.
+- Open http://localhost:5000/api/ready and check for database: connected.
+- Sign in as demo@example.com, create and edit a record, then sign in as admin@example.com and confirm it appears in Records.
+- Use a fresh demo database. The optional --force seed flag deletes all users and records in the configured database.
+
+## First feature after the brief
+
+Pick the workflow you want to demo first. For example, use Course as the main record for an LMS or Appointment for a scheduling app. Change the model, validation, controller, form, list and navigation together. Add a separate model and route when the workflow calls for a second entity, such as an Enrollment or AppointmentSlot.

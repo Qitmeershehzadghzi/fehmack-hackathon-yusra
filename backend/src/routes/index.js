@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import authRoutes from './auth.routes.js';
 import itemRoutes from './item.routes.js';
 import userRoutes from './user.routes.js';
@@ -14,6 +15,11 @@ router.get('/health', (_req, res) => {
     timestamp: new Date().toISOString(),
     uptime: `${Math.round(process.uptime())}s`,
   });
+});
+
+router.get('/ready', (_req, res) => {
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({ success: connected, database: connected ? 'connected' : 'unavailable' });
 });
 
 router.use('/auth', authRoutes);

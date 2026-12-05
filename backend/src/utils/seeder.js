@@ -20,6 +20,7 @@ const SAMPLE_ITEMS = [
 ];
 
 const run = async () => {
+  if (env.nodeEnv === 'production') throw new Error('Demo seeding is disabled in production');
   await connectDB();
 
   if (process.argv.includes('--force')) {

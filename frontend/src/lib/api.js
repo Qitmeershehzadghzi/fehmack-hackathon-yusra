@@ -2,8 +2,38 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'nexus_token';
 
+// VITE_API_URL may be the API origin (https://api.example.com) or the full
+// base (https://api.example.com/api). Normalise both into a single baseURL.
+const normalizeBaseUrl = (value) => {
+  const raw = (value || '').trim();
+  if (!raw) return '/api';
+
+  if (/^https?:\/\//i.test(raw)) {
+    const url = raw.replace(/\/+$/, '');
+    return /\/api$/i.test(url) ? url : `${url}/api`;
+  }
+
+  return raw.replace(/\/+$/, '') || '/api';
+};
+
+export const API_BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL);
+
+// Origin that serves uploaded files, e.g. https://my-api.vercel.app
+export const API_ORIGIN = /^https?:\/\//i.test(API_BASE_URL)
+  ? API_BASE_URL.replace(/\/api$/i, '')
+  : '';
+
+// Uploads come back as "/uploads/<file>"; on a separately deployed frontend
+// that relative path would resolve to the frontend host, so prefix the API.
+export const resolveAssetUrl = (url) => {
+  if (!url) return '';
+  if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+  if (!API_ORIGIN) return url;
+  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   timeout: 20000,
 });

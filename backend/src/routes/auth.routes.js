@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { env } from '../config/env.js';
 import { body } from 'express-validator';
 import {
   register,
@@ -11,9 +13,17 @@ import { protect } from '../middleware/auth.js';
 import { validate } from '../middleware/error.js';
 
 const router = Router();
+const authLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.nodeEnv === 'production' ? 30 : 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many authentication attempts. Try again later.' },
+});
 
 router.post(
   '/register',
+  authLimit,
   [
     body('name').trim().isLength({ min: 2, max: 60 }).withMessage('Name must be 2-60 characters'),
     body('email').trim().isEmail().withMessage('Valid email required'),
@@ -25,6 +35,7 @@ router.post(
 
 router.post(
   '/login',
+  authLimit,
   [body('email').trim().isEmail(), body('password').notEmpty()],
   validate,
   login

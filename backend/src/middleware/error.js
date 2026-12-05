@@ -35,7 +35,11 @@ export const errorHandler = (err, _req, res, _next) => {
     details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
   }
 
-  if (err.type === 'entity.too.large') {
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+  }
+
+  if (err.type === 'entity.too.large' || err.code === 'LIMIT_FILE_SIZE') {
     statusCode = 413;
     message = 'Payload too large';
   }

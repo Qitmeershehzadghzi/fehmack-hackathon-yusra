@@ -3,7 +3,7 @@ import { ImagePlus, Loader2, X } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import { Input, Select, Textarea } from '../ui/Field';
-import api from '../../lib/api';
+import api, { resolveAssetUrl } from '../../lib/api';
 import { useToast } from '../../context/ToastContext';
 
 const EMPTY = {
@@ -202,7 +202,7 @@ export default function RecordFormModal({ open, onClose, item, options, onSaved 
           <div className="flex items-center gap-3">
             {form.image ? (
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200">
-                <img src={form.image} alt="Preview" className="h-full w-full object-cover" />
+                <img src={resolveAssetUrl(form.image)} alt="Preview" className="h-full w-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setForm((prev) => ({ ...prev, image: '' }))}

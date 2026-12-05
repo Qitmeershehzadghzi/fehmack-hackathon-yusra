@@ -65,7 +65,7 @@ export const getItemOptions = asyncHandler(async (req, res) => {
 export const getItem = asyncHandler(async (req, res) => {
   const item = await Item.findById(req.params.id).populate('owner', 'name email avatar');
   if (!item) throw ApiError.notFound('Item not found');
-  if (req.user.role !== 'admin' && !item.owner._id.equals(req.user._id)) {
+  if (req.user.role !== 'admin' && !item.owner?._id.equals(req.user._id)) {
     throw ApiError.forbidden('You can only view your own records');
   }
   res.json({ success: true, data: { item } });
@@ -98,7 +98,7 @@ export const updateItem = asyncHandler(async (req, res) => {
   const item = await Item.findById(req.params.id);
   if (!item) throw ApiError.notFound('Item not found');
 
-  const isOwner = item.owner.equals(req.user._id);
+  const isOwner = item.owner?.equals(req.user._id);
   if (!isOwner && req.user.role !== 'admin') {
     throw ApiError.forbidden('You can only edit your own records');
   }
@@ -119,7 +119,7 @@ export const deleteItem = asyncHandler(async (req, res) => {
   const item = await Item.findById(req.params.id);
   if (!item) throw ApiError.notFound('Item not found');
 
-  const isOwner = item.owner.equals(req.user._id);
+  const isOwner = item.owner?.equals(req.user._id);
   if (!isOwner && req.user.role !== 'admin') {
     throw ApiError.forbidden('You can only delete your own records');
   }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Search, Pencil, Trash2, SlidersHorizontal, FolderKanban } from 'lucide-react';
-import api from '../lib/api';
+import api, { resolveAssetUrl } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Button from '../components/ui/Button';
@@ -263,7 +263,7 @@ export default function Records() {
                         <div className="flex items-center gap-3">
                           {item.image ? (
                             <img
-                              src={item.image}
+                              src={resolveAssetUrl(item.image)}
                               alt=""
                               className="h-9 w-9 rounded-lg border border-slate-200 object-cover"
                             />
