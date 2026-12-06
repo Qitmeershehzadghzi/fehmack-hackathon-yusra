@@ -18,6 +18,7 @@ import ReviewForm from '../../components/bookings/ReviewForm';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import PaymentDialog from '../../components/payments/PaymentDialog';
 import { useAuth } from '../../context/AuthContext';
+import { useNotifications } from '../../context/NotificationContext';
 import { useToast } from '../../context/ToastContext';
 import { bookingApi, serviceApi, walletApi } from '../../lib/services';
 import {
@@ -33,6 +34,7 @@ import useReconnectSync from '../../hooks/useReconnectSync';
 export default function BookingDetails() {
   const { id } = useParams();
   const { isCustomer, isProvider, isAdmin } = useAuth();
+  const { socketConnected } = useNotifications();
   const toast = useToast();
 
   const [booking, setBooking] = useState(null);
@@ -82,11 +84,39 @@ export default function BookingDetails() {
 
   useEffect(() => {
     const onUpdate = (event) => {
-      if (event.detail?._id === id) load();
+      if (String(event.detail?._id ?? '') === id) load();
     };
     window.addEventListener('sahulat:booking-updated', onUpdate);
     return () => window.removeEventListener('sahulat:booking-updated', onUpdate);
   }, [id, load]);
+
+  const bookingStatus = booking?._id === id ? booking.status : undefined;
+  useEffect(() => {
+    if (!isCustomer || !bookingStatus || ['completed', 'cancelled'].includes(bookingStatus)) return;
+    let stopped = false;
+    let timer;
+
+    // Reconcile with the API if a socket event is missed.
+    const sync = async () => {
+      try {
+        const latest = await bookingApi.get(id);
+        if (!stopped) {
+          setBooking((current) => current?._id === id &&
+            (latest.history?.length ?? 0) > (current.history?.length ?? 0) ? latest : current);
+        }
+      } catch {
+        // Keep the current timeline and retry on the next check.
+      } finally {
+        if (!stopped) timer = window.setTimeout(sync, 5000);
+      }
+    };
+
+    timer = window.setTimeout(sync, 5000);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [id, isCustomer, bookingStatus]);
 
   const changeStatus = async (status) => {
     setUpdating(true);
@@ -234,8 +264,8 @@ export default function BookingDetails() {
       <div className="card-base p-5">
         <h2 className="text-sm font-bold text-slate-900">Live status timeline</h2>
         <p className="mb-4 mt-0.5 text-xs text-slate-500">
-          Updates arrive in real time over the authenticated socket connection. The history below is
-          read-only and comes from the API.
+          {socketConnected ? 'Live connection active.' : 'Live connection unavailable.'}{' '}
+          Customer booking status is also checked automatically while the booking is active.
         </p>
         <BookingStatusTimeline status={booking.status} history={booking.history || []} />
       </div>

@@ -19,6 +19,7 @@ export function connectSocket(token) {
   socketInstance = io(SOCKET_URL || window.location.origin, {
     auth: { token },
     transports: ['websocket', 'polling'],
+    tryAllTransports: true,
     reconnection: true,
     reconnectionAttempts: 10,
     reconnectionDelay: 1500,
