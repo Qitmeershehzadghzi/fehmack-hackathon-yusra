@@ -130,3 +130,29 @@ html[lang=en] .market-hero h1 { font-family: 'DM Serif Text', Georgia, serif; fo
   .workspace-toolbar :is(button, a) { min-height: 44px; }
   .input-base { font-size: 1rem; }
 }
+
+/* A woven diamond border ties the public pages and private workspaces together. */
+.theme-strip {
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: max(1rem, calc((100vw - 78rem) / 2));
+  background-color: var(--desi-ink);
+  background-image: repeating-linear-gradient(45deg, transparent 0 8px, #ffffff1a 8px 9px),
+    repeating-linear-gradient(-45deg, transparent 0 8px, #ffffff1a 8px 9px);
+  color: white;
+}
+.theme-strip label { display: flex; align-items: center; gap: .5rem; font: 600 .85rem 'DM Sans', sans-serif; }
+.theme-strip select { min-height: 44px; padding-inline: .5rem; background: var(--desi-ink); color: white; }
+html[data-theme] body,
+html[data-theme] :is(h1, h2, h3),
+html[data-theme] .market-hero h1 { font-family: var(--desi-font); }
+html[data-theme] .market-hero { background: linear-gradient(120deg, var(--desi-ink), var(--desi-accent)); }
+html[data-theme] .workspace-surface {
+  --rail: color-mix(in srgb, var(--desi-ink) 80%, black);
+  --action: var(--desi-accent);
+  --paper: color-mix(in srgb, var(--desi-accent) 9%, white);
+}
+html[data-theme] button[data-variant="primary"]:enabled { background-color: var(--desi-accent); }
+html[data-theme] button[data-variant="primary"]:enabled:hover { background-color: var(--desi-ink); }
+html[data-theme] .workspace-nav [aria-current="page"] { background: var(--desi-accent); color: white; }
+@media print { .theme-strip { display: none; } }

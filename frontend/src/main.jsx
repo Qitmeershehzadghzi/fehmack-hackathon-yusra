@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { LanguageProvider } from './context/LanguageContext';
 import App from './App';
+import ThemePicker from './components/ThemePicker';
 import InstallAppBanner from './components/InstallAppBanner';
 import './index.css';
 
@@ -24,6 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <ToastProvider>
           <AuthProvider>
             <NotificationProvider>
+              <ThemePicker />
               <App />
               <InstallAppBanner />
             </NotificationProvider>
