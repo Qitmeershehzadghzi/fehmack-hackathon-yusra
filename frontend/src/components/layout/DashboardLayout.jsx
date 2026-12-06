@@ -73,10 +73,24 @@ export const PAGE_TITLES = {
 export default function DashboardLayout() {
   const { user, role, logout } = useAuth();
   const { unreadCount, socketConnected } = useNotifications();
-  const { lang, toggleLang } = useLanguage();
+  const { lang, isRtl, toggleLang, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [browserOnline, setBrowserOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    const sync = () => setBrowserOnline(navigator.onLine);
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
+
+  const live = browserOnline && socketConnected;
+  const connectionLabel = live ? 'Live' : browserOnline ? 'Online' : 'Offline';
 
   useEffect(() => {
     setOpen(false);
@@ -107,8 +121,8 @@ export default function DashboardLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 transition-transform duration-200 lg:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 start-0 z-40 flex w-64 flex-col bg-slate-900 transition-transform duration-200 lg:translate-x-0 ${
+          open ? 'translate-x-0' : isRtl ? 'translate-x-full' : '-translate-x-full'
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
@@ -116,21 +130,21 @@ export default function DashboardLayout() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-brand-500">
               <ShieldCheck className="h-[18px] w-[18px] text-white" />
             </div>
-            <span className="text-base font-bold tracking-tight text-white">Sahulat</span>
+            <span className="text-base font-bold tracking-tight text-white">{t('Sahulat')}</span>
           </NavLink>
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
-            aria-label="Close menu"
+            aria-label={t('Close menu')}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={t('Main navigation')}>
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            {role} workspace
+            {t(role)} {t('workspace')}
           </p>
           {navItems.map(({ to, label, icon: Icon, end, showUnread }) => (
             <NavLink
@@ -147,7 +161,7 @@ export default function DashboardLayout() {
             >
               <span className="flex items-center gap-3">
                 <Icon className="h-[18px] w-[18px]" />
-                {label}
+                {t(label)}
               </span>
               {showUnread && unreadCount > 0 && (
                 <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] font-bold text-white">
@@ -172,14 +186,14 @@ export default function DashboardLayout() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
-              <p className="truncate text-xs capitalize text-slate-400">{role}</p>
+              <p className="truncate text-xs capitalize text-slate-400">{t(role)}</p>
             </div>
             <button
               type="button"
               onClick={handleLogout}
               className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
-              title="Log out"
-              aria-label="Log out"
+              title={t('Log out')}
+              aria-label={t('Log out')}
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -187,22 +201,22 @@ export default function DashboardLayout() {
         </div>
       </aside>
 
-      <div className="lg:pl-64">
+      <div className="lg:ps-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/85 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setOpen(true)}
               className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
-              aria-label="Open menu"
+              aria-label={t('Open menu')}
             >
               <Menu className="h-5 w-5" />
             </button>
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                {pageTitle}
+                {t(pageTitle)}
               </h1>
-              <p className="hidden text-xs text-slate-500 sm:block">Signed in as {user?.email}</p>
+              <p className="hidden text-xs text-slate-500 sm:block">{t('Signed in as')} <bdi>{user?.email}</bdi></p>
             </div>
           </div>
 
@@ -211,7 +225,7 @@ export default function DashboardLayout() {
               type="button"
               onClick={toggleLang}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-              title="Switch English / Urdu"
+              title={t('Switch English / Urdu')}
             >
               <Languages className="h-3.5 w-3.5 text-brand-600" />
               {lang === 'en' ? 'اردو' : 'EN'}
@@ -222,16 +236,16 @@ export default function DashboardLayout() {
                   ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
                   : 'bg-slate-100 text-slate-600 ring-slate-500/20'
               }`}
-              title={socketConnected ? 'Real-time updates connected' : 'Real-time updates offline'}
+              title={t(live ? 'Real-time updates connected' : browserOnline ? 'Online · real-time connection unavailable' : 'Browser is offline')}
             >
-              {socketConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              {socketConnected ? 'Live' : 'Offline'}
+              {browserOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+              {t(connectionLabel)}
             </span>
 
             <Link
               to="/notifications"
               className="relative rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-              aria-label={`Notifications (${unreadCount} unread)`}
+              aria-label={`${t('Notifications')} (${unreadCount} ${t('unread')})`}
             >
               <Bell className="h-5 w-5" />
               {unreadCount > 0 && (

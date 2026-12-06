@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -33,6 +34,7 @@ import { formatDateTime } from '../../lib/format';
 import useReconnectSync from '../../hooks/useReconnectSync';
 
 export default function BookingDetails() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const { isCustomer, isProvider, isAdmin } = useAuth();
   const { socketConnected } = useNotifications();
@@ -198,18 +200,18 @@ export default function BookingDetails() {
           </div>
 
           <div className="text-right">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Amount</p>
+            <p className="text-xs uppercase tracking-wide text-slate-400">{t("Amount")}</p>
             <p className="text-2xl font-extrabold text-slate-900">{formatPKR(booking.amount)}</p>
           </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Address</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("Address")}</p>
             <p className="mt-1 text-sm font-medium text-slate-800">{booking.address}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Booked on</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("Booked on")}</p>
             <p className="mt-1 text-sm font-medium text-slate-800">{formatDateTime(booking.createdAt)}</p>
           </div>
         </div>
@@ -263,10 +265,10 @@ export default function BookingDetails() {
       </div>
 
       <div className="card-base p-5">
-        <h2 className="text-sm font-bold text-slate-900">Live status timeline</h2>
+        <h2 className="text-sm font-bold text-slate-900">{t("Live status timeline")}</h2>
         <p className="mb-4 mt-0.5 text-xs text-slate-500">
-          {socketConnected ? 'Live connection active.' : 'Live connection unavailable.'}{' '}
-          Customer booking status is also checked automatically while the booking is active.
+          {t(socketConnected ? 'Live connection active.' : 'Live connection unavailable.')}{' '}
+          {t('Customer booking status is also checked automatically while the booking is active.')}
         </p>
         <BookingStatusTimeline status={booking.status} history={booking.history || []} />
       </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -46,6 +47,7 @@ const STATUS_COLORS = {
 };
 
 export default function AdminDashboard() {
+  const { t } = useLanguage();
   const { data, loading, error, reload } = useAsyncData(async () => {
     const [stats, applications, recent] = await Promise.all([
       adminApi.stats(),
@@ -97,7 +99,7 @@ export default function AdminDashboard() {
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
             Admin operations
           </p>
-          <h2 className="mt-1 text-xl font-extrabold text-slate-900">Platform overview</h2>
+          <h2 className="mt-1 text-xl font-extrabold text-slate-900">{t("Platform overview")}</h2>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             Every figure below is aggregated by the backend from live bookings. Revenue counts
             simulated wallet payments only.
@@ -134,9 +136,9 @@ export default function AdminDashboard() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total bookings" value={stats.total} icon={ClipboardList} />
+            <StatCard label={t("Total bookings")} value={stats.total} icon={ClipboardList} />
             <StatCard
-              label="Simulated revenue"
+              label={t("Simulated revenue")}
               value={formatPKR(stats.revenue)}
               icon={Banknote}
               tone="text-emerald-600"
@@ -166,13 +168,13 @@ export default function AdminDashboard() {
               hint="On the way or in progress"
             />
             <StatCard
-              label="Completed"
+              label={t("Completed")}
               value={statusCount('completed')}
               icon={CheckCircle2}
               tone="text-emerald-600"
             />
             <StatCard
-              label="Cancelled"
+              label={t("Cancelled")}
               value={statusCount('cancelled')}
               icon={XCircle}
               tone="text-rose-600"
@@ -289,7 +291,7 @@ export default function AdminDashboard() {
               </Link>
             </div>
             {recent.length === 0 ? (
-              <EmptyState title="No bookings yet" description="Bookings will appear as customers create them." />
+              <EmptyState title={t("No bookings yet")} description="Bookings will appear as customers create them." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -300,7 +302,7 @@ export default function AdminDashboard() {
                       <th scope="col" className="px-5 py-3">Area</th>
                       <th scope="col" className="px-5 py-3">Status</th>
                       <th scope="col" className="px-5 py-3">Scheduled</th>
-                      <th scope="col" className="px-5 py-3 text-right">Amount</th>
+                      <th scope="col" className="px-5 py-3 text-right">{t("Amount")}</th>
                       <th scope="col" className="px-5 py-3 text-right"></th>
                     </tr>
                   </thead>

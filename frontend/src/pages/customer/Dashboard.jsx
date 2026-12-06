@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -23,6 +24,7 @@ import useAsyncData from '../../hooks/useAsyncData';
 import useReconnectSync from '../../hooks/useReconnectSync';
 
 export default function CustomerDashboard() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
 
@@ -55,9 +57,9 @@ export default function CustomerDashboard() {
       <div className="card-base flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
-            Customer portal
+            {t("Customer portal")}
           </p>
-          <h2 className="mt-1 text-xl font-extrabold text-slate-900">Welcome back, {user?.name}</h2>
+          <h2 className="mt-1 text-xl font-extrabold text-slate-900">{t("Welcome back,")} {user?.name}</h2>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             Book verified home and healthcare professionals, follow each job live, and settle
             completed bookings from your Sahulat Wallet.
@@ -67,13 +69,13 @@ export default function CustomerDashboard() {
           <Link to="/services">
             <Button>
               <BriefcaseMedical className="h-4 w-4" />
-              Browse services
+              {t("Browse services")}
             </Button>
           </Link>
           <Link to="/bookings">
             <Button variant="outline">
               <ClipboardList className="h-4 w-4" />
-              My bookings
+              {t("My bookings")}
             </Button>
           </Link>
         </div>
@@ -89,23 +91,23 @@ export default function CustomerDashboard() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total bookings" value={bookings.length} icon={ClipboardList} />
+            <StatCard label={t("Total bookings")} value={bookings.length} icon={ClipboardList} />
             <StatCard
-              label="Awaiting provider"
+              label={t("Awaiting provider")}
               value={count('requested')}
               icon={Clock3}
               tone="text-amber-600"
               hint="Requests not accepted yet"
             />
             <StatCard
-              label="Active jobs"
+              label={t("Active jobs")}
               value={activeCount}
               icon={BriefcaseMedical}
               tone="text-indigo-600"
               hint="Accepted, on the way or in progress"
             />
             <StatCard
-              label="Completed"
+              label={t("Completed")}
               value={count('completed')}
               icon={CheckCircle2}
               tone="text-emerald-600"
@@ -116,18 +118,18 @@ export default function CustomerDashboard() {
             <div className="card-base bg-gradient-to-br from-slate-900 to-slate-800 p-6 text-white lg:col-span-1">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Sahulat Wallet
+                  {t("Sahulat Wallet")}
                 </p>
                 <Wallet className="h-5 w-5 text-teal-400" />
               </div>
               <p className="mt-4 text-3xl font-extrabold tracking-tight">
                 {wallet ? formatPKR(wallet.balance) : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-400">Balance reported by the API</p>
+              <p className="mt-1 text-xs text-slate-400">{t("Balance reported by the API")}</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link to="/wallet">
                   <Button size="sm">
-                    Open wallet
+                    {t("Open wallet")}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
@@ -147,7 +149,7 @@ export default function CustomerDashboard() {
 
             <div className="card-base overflow-hidden lg:col-span-2">
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h3 className="text-sm font-bold text-slate-900">Recent bookings</h3>
+                <h3 className="text-sm font-bold text-slate-900">{t("Recent bookings")}</h3>
                 <Link to="/bookings" className="text-xs font-semibold text-brand-600 hover:underline">
                   View all →
                 </Link>
@@ -155,11 +157,11 @@ export default function CustomerDashboard() {
 
               {bookings.length === 0 ? (
                 <EmptyState
-                  title="No bookings yet"
+                  title={t("No bookings yet")}
                   description="Browse verified services and create your first booking."
                   action={
                     <Link to="/services">
-                      <Button size="sm">Browse services</Button>
+                      <Button size="sm">{t("Browse services")}</Button>
                     </Link>
                   }
                 />

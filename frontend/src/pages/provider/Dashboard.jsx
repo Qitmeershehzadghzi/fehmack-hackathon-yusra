@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -62,6 +63,7 @@ const STATUS_COPY = {
 };
 
 export default function ProviderDashboard() {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const toast = useToast();
   const [addOpen, setAddOpen] = useState(false);
@@ -132,8 +134,8 @@ export default function ProviderDashboard() {
     <div className="space-y-6">
       <div className="card-base flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">Provider hub</p>
-          <h2 className="mt-1 text-xl font-extrabold text-slate-900">Welcome back, {user?.name}</h2>
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">{t("Provider hub")}</p>
+          <h2 className="mt-1 text-xl font-extrabold text-slate-900">{t("Welcome back,")} {user?.name}</h2>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             Accept new job requests, move jobs through the lifecycle and keep customers informed in
             real time.
@@ -143,13 +145,13 @@ export default function ProviderDashboard() {
           <Link to="/provider/jobs">
             <Button>
               <ClipboardList className="h-4 w-4" />
-              Open job queue
+              {t("Open job queue")}
             </Button>
           </Link>
           <Link to="/provider/onboarding">
             <Button variant="outline">
               <FileCheck2 className="h-4 w-4" />
-              Verification
+              {t("Verification")}
             </Button>
           </Link>
         </div>
@@ -190,26 +192,26 @@ export default function ProviderDashboard() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
-              label="New requests"
+              label={t("New requests")}
               value={count('requested')}
               icon={BellRing}
               tone="text-amber-600"
               hint="Waiting for your response"
             />
             <StatCard
-              label="Active jobs"
+              label={t("Active jobs")}
               value={activeCount}
               icon={ClipboardList}
               tone="text-indigo-600"
               hint="Accepted, on the way or in progress"
             />
             <StatCard
-              label="Completed jobs"
+              label={t("Completed jobs")}
               value={count('completed')}
               icon={CheckCircle2}
               tone="text-emerald-600"
             />
-            <StatCard label="Cancelled" value={count('cancelled')} icon={XCircle} />
+            <StatCard label={t("Cancelled")} value={count('cancelled')} icon={XCircle} />
           </div>
 
           <div className="card-base overflow-hidden">
@@ -306,7 +308,7 @@ export default function ProviderDashboard() {
                       <p className="text-sm font-bold text-slate-900">{formatPKR(service.price)}</p>
                       <Badge tone="verified">
                         <BadgeCheck className="h-3.5 w-3.5" />
-                        Live
+                        {t("Live")}
                       </Badge>
                     </div>
                   </li>
