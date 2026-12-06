@@ -50,6 +50,10 @@ export function publishNotification(notification) {
   });
 }
 
+export function getIO() {
+  return io;
+}
+
 export function disconnectUser(id) {
   io?.in(room(id)).disconnectSockets(true);
 }

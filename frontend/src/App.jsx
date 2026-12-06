@@ -27,6 +27,7 @@ import AdminBookings from './pages/admin/Bookings';
 import AdminProviders from './pages/admin/Providers';
 import AdminUsers from './pages/admin/Users';
 import Notifications from './pages/Notifications';
+import Assistant from './pages/Assistant';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
 
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/bookings/:id" element={<BookingDetails />} />
           <Route path="/bookings/:id/receipt" element={<Receipt />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/profile" element={<Profile />} />
 
           <Route element={<ProtectedRoute roles={['customer']} />}>

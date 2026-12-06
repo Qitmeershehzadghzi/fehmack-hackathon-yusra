@@ -57,6 +57,10 @@ const bookingSchema = new Schema({
   scheduledAt: { type: Date, required: true },
   status: { type: String, enum: statuses, required: true },
   history: { type: [historySchema], required: true },
+  otpHash: { type: String, select: false },
+  otpExpiresAt: Date,
+  otpAttempts: { type: Number, default: 0 },
+  otpVerifiedAt: Date,
 }, options);
 export const Booking = mongoose.model('Booking', bookingSchema);
 export const Counter = mongoose.model('BookingCounter', new Schema({
@@ -112,3 +116,13 @@ export const Availability = mongoose.model('ProviderAvailability', new Schema({
     default: {},
   },
 }, options));
+
+const messageSchema = new Schema({
+  booking: { ...ref('Booking'), index: true },
+  sender: ref('User'),
+  senderRole: { type: String, enum: ['customer', 'provider', 'admin', 'user'], required: true },
+  text: { type: String, required: true, trim: true, maxlength: 500 },
+  readAt: { type: Date, default: null },
+}, options);
+messageSchema.index({ booking: 1, createdAt: 1 });
+export const Message = mongoose.model('BookingMessage', messageSchema);

@@ -8,14 +8,19 @@ export default function ServiceCard({ service }) {
   return (
     <article className="card-base flex h-full flex-col justify-between p-5 transition hover:border-brand-200 hover:shadow-md">
       <div>
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <Badge tone={service.category}>{categoryLabel(service.category)}</Badge>
-          {service.providerVerified && (
-            <Badge tone="verified">
-              <BadgeCheck className="h-3.5 w-3.5" />
-              Verified
-            </Badge>
-          )}
+          <div className="flex items-center gap-1.5">
+            {typeof service.trustScore === 'number' && (
+              <Badge tone="active">Trust {service.trustScore}/100</Badge>
+            )}
+            {service.providerVerified && (
+              <Badge tone="verified">
+                <BadgeCheck className="h-3.5 w-3.5" />
+                Verified
+              </Badge>
+            )}
+          </div>
         </div>
 
         <h3 className="mt-3 text-base font-bold text-slate-900">{service.name}</h3>
@@ -32,6 +37,19 @@ export default function ServiceCard({ service }) {
             Doorstep service
           </span>
         </div>
+
+        {service.reasons?.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1">
+            {service.reasons.slice(0, 3).map((reason) => (
+              <span
+                key={reason}
+                className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600"
+              >
+                {reason}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-5 flex items-end justify-between gap-3 border-t border-slate-100 pt-4">

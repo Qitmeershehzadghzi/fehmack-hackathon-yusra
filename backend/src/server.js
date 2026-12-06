@@ -4,11 +4,11 @@ import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { attachRealtime } from './services/realtime.js';
 import { User } from './models/User.js';
-import { Application, Availability, Booking, Counter, Notification, Payment, Review, Service, Wallet } from './models/Sahulat.js';
+import { Application, Availability, Booking, Counter, Message, Notification, Payment, Review, Service, Wallet } from './models/Sahulat.js';
 
 async function start() {
   await connectDB();
-  await Promise.all([User, Application, Availability, Booking, Counter, Notification, Payment, Review, Service, Wallet]
+  await Promise.all([User, Application, Availability, Booking, Counter, Message, Notification, Payment, Review, Service, Wallet]
     .map((model) => model.init()));
 
   const server = createServer(app);

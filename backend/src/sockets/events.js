@@ -2,6 +2,7 @@ export const SOCKET_EVENTS = {
   NOTIFICATION_NEW: 'notification:new',
   JOB_NEW: 'job:new',
   BOOKING_UPDATED: 'booking:updated',
+  CHAT_MESSAGE: 'chat:message',
 };
 
 export const userRoom = (id) => `user:${id}`;

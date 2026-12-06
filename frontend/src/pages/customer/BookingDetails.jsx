@@ -14,6 +14,7 @@ import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import BookingStatusTimeline from '../../components/bookings/BookingStatusTimeline';
+import BookingInnovations from '../../components/bookings/BookingInnovations';
 import ReviewForm from '../../components/bookings/ReviewForm';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import PaymentDialog from '../../components/payments/PaymentDialog';
@@ -273,6 +274,8 @@ export default function BookingDetails() {
       {isCustomer && booking.status === 'completed' && (
         <ReviewForm bookingId={booking._id} existingReview={review} onSubmitted={setReview} />
       )}
+
+      <BookingInnovations booking={booking} isCustomer={isCustomer} isProvider={isProvider} />
 
       <ConfirmDialog
         open={Boolean(confirmAction)}

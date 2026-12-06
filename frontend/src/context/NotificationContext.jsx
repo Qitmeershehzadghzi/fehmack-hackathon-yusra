@@ -100,12 +100,22 @@ export function NotificationProvider({ children }) {
       fetchNotifications();
     };
 
+    const onChatMessage = (payload) => {
+      window.dispatchEvent(new CustomEvent('sahulat:chat-message', { detail: payload }));
+      if (payload?.message?.text) {
+        toastRef.current.info(
+          `New message (${payload.trackingNumber || 'Chat'}): ${payload.message.text.slice(0, 40)}`
+        );
+      }
+    };
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('connect_error', onDisconnect);
     socket.on('notification:new', onNewNotification);
     socket.on('booking:updated', onBookingUpdated);
     socket.on('job:new', onNewJob);
+    socket.on('chat:message', onChatMessage);
 
     if (socket.connected) onConnect();
 
@@ -116,6 +126,7 @@ export function NotificationProvider({ children }) {
       socket.off('notification:new', onNewNotification);
       socket.off('booking:updated', onBookingUpdated);
       socket.off('job:new', onNewJob);
+      socket.off('chat:message', onChatMessage);
     };
   }, [isAuthenticated, token, isProvider, fetchNotifications]);
 

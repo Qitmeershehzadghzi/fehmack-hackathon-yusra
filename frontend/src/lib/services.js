@@ -20,6 +20,9 @@ export const serviceApi = {
   /** GET /services?category=&search=&page=&limit= — public, verified providers only. */
   list: (params = {}) => unwrap(api.get('/services', { params })),
 
+  /** GET /services/recommended — Smart Match ranked services with Trust Scores. */
+  recommended: (params = {}) => unwrap(api.get('/services/recommended', { params })),
+
   /** POST /services — verified providers only. */
   create: (payload) => unwrap(api.post('/services', payload)).then((data) => data.service),
 
@@ -89,6 +92,20 @@ export const bookingApi = {
   /** POST /bookings/:id/review — the customer reviews a completed booking once. */
   review: (bookingId, payload) =>
     unwrap(api.post(`/bookings/${bookingId}/review`, payload)).then((data) => data.review),
+
+  /** SecureStart OTP endpoints */
+  getOtp: (bookingId) => unwrap(api.get(`/bookings/${bookingId}/otp`)),
+  verifyOtp: (bookingId, otp) => unwrap(api.post(`/bookings/${bookingId}/verify-otp`, { otp })),
+
+  /** Sahulat Connect chat endpoints */
+  listMessages: (bookingId) =>
+    unwrap(api.get(`/bookings/${bookingId}/messages`)).then((data) => data.messages || []),
+  sendMessage: (bookingId, text) =>
+    unwrap(api.post(`/bookings/${bookingId}/messages`, { text })).then((data) => data.message),
+};
+
+export const assistantApi = {
+  query: (query) => unwrap(api.post('/assistant/query', { query })),
 };
 
 export const availabilityApi = {

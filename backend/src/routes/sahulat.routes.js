@@ -13,6 +13,10 @@ import {
   trackPublicBooking, submitReview, listServiceReviews,
   getAvailability, updateAvailability, exportAdminReport,
 } from '../controllers/stretch.controller.js';
+import {
+  getRecommendedServices, getBookingOtp, verifyBookingOtp,
+  listBookingMessages, sendBookingMessage, assistantQuery,
+} from '../controllers/innovations.controller.js';
 import { Booking, Notification, Payment, categories, statuses } from '../models/Sahulat.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -33,6 +37,7 @@ const upload = multer({
 });
 
 router.get('/services', filterBy('category', categories), search, validate, listServices);
+router.get('/services/recommended', filterBy('category', categories), search, validate, getRecommendedServices);
 router.get('/services/:id/reviews', id, validate, listServiceReviews);
 router.post('/services', protect, provider, text('name', 100), body('category').isString().bail().isIn(categories),
   body('price').custom((value) => Number.isSafeInteger(value) || typeof value === 'string').bail().isInt({ min: 1, max: 1000000 }).toInt(), validate, createService);
@@ -61,6 +66,14 @@ router.patch('/bookings/:id/status', protect, participants, id, body('status').i
 router.post('/bookings/:id/review', protect, customer, id,
   body('rating').isInt({ min: 1, max: 5 }).toInt(),
   body('comment').optional().isString().bail().trim().isLength({ max: 500 }), validate, submitReview);
+router.get('/bookings/:id/otp', protect, customer, id, validate, getBookingOtp);
+router.post('/bookings/:id/verify-otp', protect, provider, id,
+  body('otp').isString().bail().trim().matches(/^\d{6}$/), validate, verifyBookingOtp);
+router.get('/bookings/:id/messages', protect, participants, id, validate, listBookingMessages);
+router.post('/bookings/:id/messages', protect, participants, id,
+  body('text').isString().bail().trim().isLength({ min: 1, max: 500 }), validate, sendBookingMessage);
+router.post('/assistant/query', protect,
+  body('query').isString().bail().trim().isLength({ min: 1, max: 300 }), validate, assistantQuery);
 
 router.get('/wallet', protect, customer, getWallet);
 router.post('/bookings/:id/pay', protect, customer, id,

@@ -18,9 +18,12 @@ import {
   ExternalLink,
   HardHat,
   CalendarClock,
+  Bot,
+  Languages,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
+import { useLanguage } from '../../context/LanguageContext';
 import Badge from '../ui/Badge';
 import { initials } from '../../lib/format';
 
@@ -30,6 +33,7 @@ const NAV_BY_ROLE = {
     { to: '/services', label: 'Browse Services', icon: BriefcaseMedical },
     { to: '/bookings', label: 'My Bookings', icon: ClipboardList },
     { to: '/wallet', label: 'Sahulat Wallet', icon: Wallet },
+    { to: '/assistant', label: 'AI Assistant', icon: Bot },
     { to: '/notifications', label: 'Notifications', icon: Bell, showUnread: true },
     { to: '/profile', label: 'Profile', icon: UserCircle },
   ],
@@ -69,6 +73,7 @@ export const PAGE_TITLES = {
 export default function DashboardLayout() {
   const { user, role, logout } = useAuth();
   const { unreadCount, socketConnected } = useNotifications();
+  const { lang, toggleLang } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -202,6 +207,15 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              title="Switch English / Urdu"
+            >
+              <Languages className="h-3.5 w-3.5 text-brand-600" />
+              {lang === 'en' ? 'اردو' : 'EN'}
+            </button>
             <span
               className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset sm:inline-flex ${
                 socketConnected

@@ -27,13 +27,11 @@ export default function Services() {
 
   const { data, loading, error, reload } = useAsyncData(
     () =>
-      serviceApi.list({
+      serviceApi.recommended({
         ...(category !== 'all' && { category }),
         ...(query && { search: query }),
-        page,
-        limit: PAGE_SIZE,
       }),
-    [category, query, page]
+    [category, query]
   );
 
   const updateParams = (patch) => {
@@ -45,8 +43,13 @@ export default function Services() {
     setParams(next, { replace: true });
   };
 
-  const services = data?.items || [];
-  const pagination = data?.pagination;
+  const allServices = data?.items || [];
+  const pagination = {
+    total: allServices.length,
+    page,
+    pages: Math.max(1, Math.ceil(allServices.length / PAGE_SIZE)),
+  };
+  const services = allServices.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const activeCategory = SERVICE_CATEGORIES.find((item) => item.value === category);
 
   return (
