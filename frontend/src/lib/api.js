@@ -43,13 +43,26 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response.data,
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
     const payload = error.response?.data;
-    const hasSession = Boolean(localStorage.getItem(TOKEN_KEY));
+    const token = localStorage.getItem(TOKEN_KEY);
+    const config = error.config;
+    const isCurrentSession = () =>
+      (config?.headers?.Authorization || '') ===
+      (localStorage.getItem(TOKEN_KEY) ? `Bearer ${localStorage.getItem(TOKEN_KEY)}` : '');
+
+    // Retry one transient read failure. Mutations always need an explicit retry.
+    const transient = error.code === 'ERR_NETWORK' || [502, 503, 504].includes(status);
+    if (config?.method === 'get' && transient && !config.sahulatRetried &&
+        !config.signal?.aborted && isCurrentSession()) {
+      config.sahulatRetried = true;
+      await new Promise((resolve) => setTimeout(resolve, 750));
+      if (!config.signal?.aborted && isCurrentSession()) return api.request(config);
+    }
 
     // Expired or revoked JWT: clear the session so protected routes redirect to login.
-    if (status === 401 && hasSession) {
+    if (status === 401 && token && isCurrentSession()) {
       localStorage.removeItem(TOKEN_KEY);
       window.dispatchEvent(new Event('sahulat:logout'));
     }
@@ -66,7 +79,7 @@ api.interceptors.response.use(
     );
     err.status = status;
     err.details = isBlob ? null : payload?.details;
-    return Promise.reject(err);
+    throw err;
   }
 );
 
