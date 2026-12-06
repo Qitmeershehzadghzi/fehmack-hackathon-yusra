@@ -9,10 +9,7 @@ export function sanitizePublicBooking(booking) {
   return {
     trackingNumber: booking.trackingNumber,
     serviceName: booking.serviceName,
-    category: booking.category,
-    area: booking.area,
     status: booking.status,
-    scheduledAt: booking.scheduledAt,
     history: (booking.history || []).map(({ status, at }) => ({ status, at })),
   };
 }

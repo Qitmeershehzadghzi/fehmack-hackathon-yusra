@@ -86,6 +86,8 @@ describe('Sahulat JWT & Public Tracking Sanitization', () => {
 
     assert.equal(sanitized.trackingNumber, 'SH-2026-0001');
     assert.equal(sanitized.address, undefined);
+    assert.equal(sanitized.area, undefined);
+    assert.equal(sanitized.scheduledAt, undefined);
     assert.equal(sanitized.customer, undefined);
     assert.equal(sanitized.provider, undefined);
     assert.equal(sanitized.amount, undefined);

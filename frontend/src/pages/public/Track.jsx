@@ -6,13 +6,11 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import BookingStatusTimeline from '../../components/bookings/BookingStatusTimeline';
 import { bookingApi } from '../../lib/services';
-import { categoryLabel, statusLabel } from '../../lib/constants';
-import { formatDateTime } from '../../lib/format';
+import { statusLabel } from '../../lib/constants';
 
 /**
  * Public tracking uses GET /bookings/track/:trackingNumber. The API only
- * returns the tracking number, service, category, area, status, schedule and
- * read-only history — never addresses, identities or payment amounts.
+ * returns the tracking number, service name, status and read-only history.
  */
 export default function Track() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -107,21 +105,6 @@ export default function Track() {
               <Badge tone={booking.status}>{statusLabel(booking.status)}</Badge>
             </div>
 
-            <dl className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">Service</dt>
-                <dd className="mt-1 font-medium text-slate-700">
-                  {categoryLabel(booking.category)} · {booking.area}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  Scheduled slot
-                </dt>
-                <dd className="mt-1 font-medium text-slate-700">{formatDateTime(booking.scheduledAt)}</dd>
-              </div>
-            </dl>
-
             <div className="mt-6">
               <BookingStatusTimeline status={booking.status} history={booking.history} />
             </div>
@@ -134,8 +117,7 @@ export default function Track() {
                 Limited public view
               </p>
               <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                This page only shows what the API exposes publicly: tracking number, service, area,
-                status, schedule and history. Full details stay in your signed-in dashboard.
+                This page shows the tracking number, service name, status and history.
               </p>
             </div>
 
