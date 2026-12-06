@@ -1,5 +1,3 @@
-import path from 'path';
-import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -9,7 +7,6 @@ import routes from './routes/index.js';
 import { notFound, errorHandler } from './middleware/error.js';
 import { env } from './config/env.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 app.set('trust proxy', env.trustProxyHops);
@@ -51,9 +48,6 @@ app.use(
     message: { success: false, message: 'Too many requests, please try again later' },
   })
 );
-
-// Uploaded files
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 app.get('/', (_req, res) => {
   res.json({

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, CreditCard, Printer, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, Printer, QrCode, ShieldCheck } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
@@ -150,6 +151,33 @@ export default function Receipt() {
             Total paid ({receipt.currency || 'PKR'})
           </span>
           <span className="text-2xl font-extrabold">{formatPKR(receipt.amount)}</span>
+        </div>
+
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-slate-200 p-4 text-center sm:flex-row sm:text-left">
+          <span className="rounded-lg bg-white p-2 ring-1 ring-slate-200">
+            <QRCodeSVG
+              value={`${window.location.origin}/track?tracking=${encodeURIComponent(receipt.trackingNumber)}`}
+              size={96}
+              level="M"
+              title={`Track booking ${receipt.trackingNumber}`}
+            />
+          </span>
+          <div>
+            <p className="flex items-center justify-center gap-1.5 text-sm font-bold text-slate-900 sm:justify-start">
+              <QrCode className="h-4 w-4 text-brand-600" />
+              Scan to follow this booking
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              The QR code opens the public tracking page for this tracking number. It contains no
+              address, contact or payment details.
+            </p>
+            <Link
+              to={`/track?tracking=${encodeURIComponent(receipt.trackingNumber)}`}
+              className="mt-1 inline-block text-xs font-semibold text-brand-600 hover:underline"
+            >
+              Open tracking page
+            </Link>
+          </div>
         </div>
 
         <p className="mt-4 text-center text-[11px] text-slate-400">

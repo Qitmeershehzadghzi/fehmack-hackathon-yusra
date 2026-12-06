@@ -5,7 +5,6 @@ import authRoutes from './auth.routes.js';
 import itemRoutes from './item.routes.js';
 import userRoutes from './user.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
-import uploadRoutes from './upload.routes.js';
 
 const router = Router();
 
@@ -27,7 +26,6 @@ router.use('/auth', authRoutes);
 router.use('/items', itemRoutes);
 router.use('/users', userRoutes);
 router.use('/dashboard', dashboardRoutes);
-router.use('/upload', uploadRoutes);
 
 router.use(sahulatRoutes);
 

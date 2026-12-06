@@ -8,7 +8,7 @@ import ErrorState from '../../components/ui/ErrorState';
 import Pagination from '../../components/ui/Pagination';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import { useToast } from '../../context/ToastContext';
-import { bookingApi } from '../../lib/services';
+import { adminApi, bookingApi } from '../../lib/services';
 import {
   BOOKING_STATUSES,
   SERVICE_AREAS,
@@ -60,46 +60,16 @@ export default function AdminBookings() {
   const exportCsv = async () => {
     setExporting(true);
     try {
-      const data = await bookingApi.listAdmin({ ...buildFilters(applied), limit: 100 });
-      const rows = data.items || [];
-      if (rows.length === 0) {
-        toast.info('No bookings to export for these filters');
-        return;
-      }
-      const headers = [
-        'Tracking Number',
-        'Service',
-        'Category',
-        'Area',
-        'Status',
-        'Scheduled At',
-        'Amount (PKR)',
-        'Paid',
-      ];
-      const csv = [
-        headers,
-        ...rows.map((booking) => [
-          booking.trackingNumber,
-          booking.serviceName,
-          categoryLabel(booking.category),
-          booking.area,
-          statusLabel(booking.status),
-          new Date(booking.scheduledAt).toISOString(),
-          booking.amount,
-          booking.isPaid ? 'Yes' : 'No',
-        ]),
-      ]
-        .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      // GET /admin/reports/export applies the same filters server-side (up to 1000 rows).
+      const response = await adminApi.exportReport(buildFilters(applied));
+      const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = `sahulat-bookings-${new Date().toISOString().slice(0, 10)}.csv`;
       anchor.click();
       URL.revokeObjectURL(url);
-      toast.success(`Exported ${rows.length} bookings`);
+      toast.success('Report downloaded from the Sahulat API');
     } catch (err) {
       toast.error(err.message || 'Could not export bookings');
     } finally {
@@ -133,7 +103,7 @@ export default function AdminBookings() {
             onClick={exportCsv}
             loading={exporting}
             disabled={exporting}
-            title="Exports up to 100 matching bookings"
+            title="Server-generated CSV for the current filters (up to 1000 bookings)"
           >
             <Download className="h-4 w-4" />
             Export CSV

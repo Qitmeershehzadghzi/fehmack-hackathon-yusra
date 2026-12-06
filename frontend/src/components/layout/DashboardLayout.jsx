@@ -17,6 +17,7 @@ import {
   WifiOff,
   ExternalLink,
   HardHat,
+  CalendarClock,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
@@ -36,6 +37,7 @@ const NAV_BY_ROLE = {
     { to: '/dashboard', label: 'Provider Hub', icon: LayoutDashboard, end: true },
     { to: '/provider/jobs', label: 'Job Queue', icon: ClipboardList },
     { to: '/provider/onboarding', label: 'Verification', icon: FileCheck2 },
+    { to: '/provider/availability', label: 'Availability', icon: CalendarClock },
     { to: '/notifications', label: 'Notifications', icon: Bell, showUnread: true },
     { to: '/profile', label: 'Profile', icon: UserCircle },
   ],
@@ -57,6 +59,7 @@ export const PAGE_TITLES = {
   '/notifications': 'Notifications',
   '/provider/jobs': 'Job Queue',
   '/provider/onboarding': 'Provider Verification',
+  '/provider/availability': 'Weekly Availability',
   '/admin/providers': 'Provider Verification Queue',
   '/admin/bookings': 'All Bookings',
   '/users': 'User Management',

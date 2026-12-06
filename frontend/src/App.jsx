@@ -22,6 +22,7 @@ import Wallet from './pages/customer/Wallet';
 import Receipt from './pages/customer/Receipt';
 import ProviderJobs from './pages/provider/Jobs';
 import ProviderOnboarding from './pages/provider/Onboarding';
+import ProviderAvailability from './pages/provider/Availability';
 import AdminBookings from './pages/admin/Bookings';
 import AdminProviders from './pages/admin/Providers';
 import AdminUsers from './pages/admin/Users';
@@ -66,6 +67,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={['provider']} />}>
             <Route path="/provider/jobs" element={<ProviderJobs />} />
             <Route path="/provider/onboarding" element={<ProviderOnboarding />} />
+            <Route path="/provider/availability" element={<ProviderAvailability />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['admin']} />}>

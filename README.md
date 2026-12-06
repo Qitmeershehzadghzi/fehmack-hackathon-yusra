@@ -38,4 +38,4 @@ flowchart TD
     API -->|Publish after commit| Sockets
 ```
 
-Optional public tracking, reviews, server reports and availability scheduling are outside the implemented backend core.
+Stretch features include receipt QR codes for public booking tracking, service reviews, admin CSV export, and weekly provider availability with conflict warnings.

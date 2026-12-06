@@ -11,6 +11,7 @@ import {
   Info,
   MapPin,
   ShieldCheck,
+  Star,
   UserRound,
 } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
@@ -42,6 +43,7 @@ export default function ServiceDetail() {
     () => serviceApi.getById(id),
     [id]
   );
+  const { data: reviewData } = useAsyncData(() => serviceApi.reviews(id), [id]);
   const [createdBooking, setCreatedBooking] = useState(null);
 
   const {
@@ -169,6 +171,54 @@ export default function ServiceDetail() {
               <span className="text-sm font-semibold text-brand-600">View profile →</span>
             </Link>
           )}
+
+          <div className="card-base mt-4 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-slate-900">Customer reviews</h2>
+              {reviewData?.count > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  {reviewData.averageRating.toFixed(1)}
+                  <span className="font-medium text-slate-400">({reviewData.count})</span>
+                </span>
+              )}
+            </div>
+
+            {!reviewData ? (
+              <p className="mt-2 text-xs text-slate-500">Loading reviews…</p>
+            ) : reviewData.count === 0 ? (
+              <p className="mt-2 text-sm text-slate-500">
+                No reviews yet. Customers can review this service after a completed booking.
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-4">
+                {reviewData.reviews.slice(0, 5).map((review) => (
+                  <li key={review._id} className="border-t border-slate-100 pt-4 first:border-0 first:pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-800">
+                        {review.customer?.name || 'Sahulat customer'}
+                      </p>
+                      <div className="flex items-center gap-0.5" aria-label={`${review.rating} out of 5`}>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`h-3.5 w-3.5 ${
+                              star <= review.rating
+                                ? 'fill-amber-400 text-amber-400'
+                                : 'fill-transparent text-slate-300'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    {review.comment && (
+                      <p className="mt-1 text-sm text-slate-600">{review.comment}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         <div className="lg:col-span-2">

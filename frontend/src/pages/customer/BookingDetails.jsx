@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,11 +14,12 @@ import Button from '../../components/ui/Button';
 import ErrorState from '../../components/ui/ErrorState';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import BookingStatusTimeline from '../../components/bookings/BookingStatusTimeline';
+import ReviewForm from '../../components/bookings/ReviewForm';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import PaymentDialog from '../../components/payments/PaymentDialog';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { bookingApi, walletApi } from '../../lib/services';
+import { bookingApi, serviceApi, walletApi } from '../../lib/services';
 import {
   STATUS_ACTION_LABELS,
   STATUS_TRANSITIONS,
@@ -36,15 +37,19 @@ export default function BookingDetails() {
 
   const [booking, setBooking] = useState(null);
   const [receipt, setReceipt] = useState(null);
+  const [review, setReview] = useState(null);
   const [walletBalance, setWalletBalance] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updating, setUpdating] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [payOpen, setPayOpen] = useState(false);
+  const hasLoadedRef = useRef(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    // Keep the page mounted on silent refreshes (e.g. after a payment) so an
+    // open success dialog is not unmounted before the user can open the receipt.
+    if (!hasLoadedRef.current) setLoading(true);
     setError('');
     try {
       const data = await bookingApi.get(id);
@@ -54,10 +59,17 @@ export default function BookingDetails() {
       if (isCustomer) {
         const wallet = await walletApi.get().catch(() => null);
         setWalletBalance(wallet?.balance ?? null);
+        if (data.status === 'completed' && data.service) {
+          const published = await serviceApi.reviews(data.service).catch(() => null);
+          setReview((published?.reviews || []).find((item) => String(item.booking) === id) || null);
+        } else {
+          setReview(null);
+        }
       }
     } catch (err) {
       setError(err.message || 'Could not load this booking');
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   }, [id, isCustomer]);
@@ -227,6 +239,10 @@ export default function BookingDetails() {
         </p>
         <BookingStatusTimeline status={booking.status} history={booking.history || []} />
       </div>
+
+      {isCustomer && booking.status === 'completed' && (
+        <ReviewForm bookingId={booking._id} existingReview={review} onSubmitted={setReview} />
+      )}
 
       <ConfirmDialog
         open={Boolean(confirmAction)}

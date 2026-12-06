@@ -73,7 +73,7 @@ export const bookingApi = {
     unwrap(api.patch(`/bookings/${bookingId}/status`, { status })).then((data) => data.booking),
   pay: (bookingId, idempotencyKey) =>
     unwrap(
-      api.post(`/bookings/${bookingId}/pay`, null, {
+      api.post(`/bookings/${bookingId}/pay`, {}, {
         headers: { 'Idempotency-Key': idempotencyKey },
       })
     ),
