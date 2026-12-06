@@ -18,12 +18,11 @@ import { CardGridSkeleton } from '../../components/ui/Skeleton';
 import ServiceCard from '../../components/public/ServiceCard';
 import FaqList from '../../components/public/FaqList';
 import { serviceApi } from '../../lib/services';
-import { SERVICE_CATEGORIES, statusLabel } from '../../lib/constants';
+import { SERVICE_CATEGORIES } from '../../lib/constants';
 import useAsyncData from '../../hooks/useAsyncData';
 import { useAuth } from '../../context/AuthContext';
 import { initials } from '../../lib/format';
 
-const LIFECYCLE = ['requested', 'accepted', 'on_the_way', 'in_progress', 'completed'];
 
 const CATEGORY_ICONS = { home: Home, health: HeartPulse };
 
@@ -74,10 +73,10 @@ export default function Landing() {
             </span>
 
             <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-6xl">
-              Trusted home &amp; health services,
-              <span className="bg-gradient-to-r from-teal-300 to-brand-300 bg-clip-text text-transparent">
+              Home repairs.
+              <span className="block text-[#e4efa5]">
                 {' '}
-                booked in minutes.
+                Healthcare at home.
               </span>
             </h1>
 
@@ -117,60 +116,22 @@ export default function Landing() {
             </ul>
           </div>
 
-          {/* Lifecycle preview */}
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="rounded-3xl border border-white/20 bg-slate-950/35 p-5 shadow-2xl backdrop-blur sm:p-7">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Booking lifecycle
-                  </p>
-                  <p className="mt-1 font-mono text-sm font-bold text-white">SH-2026-####</p>
-                </div>
-                <Badge tone="neutral">Preview</Badge>
-              </div>
-
-              <ol className="mt-4 space-y-3">
-                {LIFECYCLE.map((status, index) => (
-                  <li key={status} className="flex items-center gap-3">
-                    <span
-                      className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold ${
-                        index < 3
-                          ? 'bg-teal-400 text-slate-900'
-                          : index === 3
-                          ? 'bg-white text-slate-900'
-                          : 'bg-white/10 text-slate-400'
-                      }`}
-                    >
-                      {index + 1}
-                    </span>
-                    <div className="flex-1">
-                      <p
-                        className={`text-sm font-semibold ${
-                          index <= 3 ? 'text-white' : 'text-slate-400'
-                        }`}
-                      >
-                        {statusLabel(status)}
-                      </p>
-                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10">
-                        <div
-                          className={`h-full rounded-full ${
-                            index <= 3 ? 'bg-teal-400' : 'bg-transparent'
-                          }`}
-                          style={{ width: index < 3 ? '100%' : index === 3 ? '55%' : '0%' }}
-                        />
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <p className="mt-4 border-t border-white/10 pt-3 text-[11px] text-slate-400">
-                Illustrative status flow — every real booking is tracked by the API with a read-only
-                history.
-              </p>
+          <aside className="rounded-[2rem] bg-[#fff9eb] p-5 text-[#193f35] shadow-2xl sm:p-8">
+            <h2 className="text-3xl font-bold">What do you need?</h2>
+            <div className="mt-5 grid gap-3">
+              {[
+                { to: '/services?category=home', Icon: Wrench, title: 'Help at home', detail: 'Repairs and maintenance' },
+                { to: '/services?category=health', Icon: HeartPulse, title: 'Care at home', detail: 'Nursing and therapy' },
+                { to: '/assistant', Icon: Sparkles, title: 'Ask Sahulat AI', detail: 'Describe your job in Roman Urdu or English' },
+              ].map(({ to, Icon, title, detail }) => (
+                <Link key={to} to={to} className="flex items-center gap-4 rounded-2xl border border-[#d9dfce] bg-white p-4 transition hover:border-teal-600">
+                  <Icon aria-hidden="true" className="h-6 w-6 shrink-0 text-teal-700" />
+                  <span className="flex-1"><strong className="block">{title}</strong><span className="text-sm text-slate-600">{detail}</span></span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </Link>
+              ))}
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 

@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { to: '/services', label: 'Services' },
   { to: '/providers', label: 'Verified Providers' },
   { to: '/how-it-works', label: 'How it works' },
+  { to: '/assistant', label: 'AI Assistant' },
   { to: '/faq', label: 'FAQ' },
 ];
 

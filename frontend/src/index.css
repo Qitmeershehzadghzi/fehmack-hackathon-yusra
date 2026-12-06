@@ -13,7 +13,7 @@
   }
 
   html[lang="en"] :is(h1, h2, h3) {
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
   }
 
   html[lang="ur"] body {
@@ -54,10 +54,7 @@
   }
 
   .market-hero {
-    background-color: #091426;
-    background-image:
-      radial-gradient(ellipse at 9% 10%, #10545c 0%, transparent 55%),
-      radial-gradient(ellipse at 92% 92%, #262862 0%, transparent 53%);
+    background: linear-gradient(115deg, #103e34, #185044 65%, #193b36);
   }
 
   .workspace-surface {
@@ -86,3 +83,5 @@
     padding-inline-start: 0.75rem;
   }
 }
+
+html[lang=en] .market-hero h1 { font-family: 'DM Serif Text', Georgia, serif; font-weight: 400; font-size: clamp(3rem, 6vw, 5.8rem); line-height: 1.02; }
