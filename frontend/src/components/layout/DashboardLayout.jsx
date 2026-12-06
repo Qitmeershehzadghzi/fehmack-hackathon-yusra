@@ -121,7 +121,7 @@ export default function DashboardLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 start-0 z-40 flex w-64 flex-col bg-slate-900 transition-transform duration-200 lg:translate-x-0 ${
+        className={`workspace-rail fixed inset-y-0 start-0 z-40 flex w-64 max-w-[88vw] flex-col bg-slate-900 transition-transform duration-200 lg:translate-x-0 ${
           open ? 'translate-x-0' : isRtl ? 'translate-x-full' : '-translate-x-full'
         }`}
       >
@@ -202,7 +202,7 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="lg:ps-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/85 px-4 backdrop-blur sm:px-6">
+        <header className="workspace-toolbar sticky top-0 z-20 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/85 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"

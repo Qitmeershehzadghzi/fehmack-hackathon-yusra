@@ -30,6 +30,7 @@ export default function Button({
 }) {
   return (
     <button
+      data-variant={variant}
       type={type}
       disabled={disabled || loading}
       className={`inline-flex items-center justify-center font-semibold transition focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed ${VARIANTS[variant]} ${SIZES[size]} ${className}`}

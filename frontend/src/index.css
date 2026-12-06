@@ -17,7 +17,7 @@
   }
 
   html[lang="ur"] body {
-    font-family: 'Noto Sans Arabic', Inter, system-ui, sans-serif;
+    font-family: 'Noto Sans Arabic', 'DM Sans', system-ui, sans-serif;
   }
 
   ::-webkit-scrollbar {
@@ -85,3 +85,48 @@
 }
 
 html[lang=en] .market-hero h1 { font-family: 'DM Serif Text', Georgia, serif; font-weight: 400; font-size: clamp(3rem, 6vw, 5.8rem); line-height: 1.02; }
+
+.workspace-surface {
+  --rail: #162f51;
+  --action: #22589a;
+  --paper: #f1f6fc;
+  background: linear-gradient(145deg, var(--paper), #fff 58rem);
+}
+.workspace-surface[data-role="provider"] {
+  --rail: #123e38;
+  --action: #116454;
+  --paper: #edf7ef;
+}
+.workspace-surface[data-role="admin"] {
+  --rail: #352141;
+  --action: #73438a;
+  --paper: #f7f0f9;
+}
+.workspace-rail {
+  background: linear-gradient(165deg, var(--rail), #101923);
+  box-shadow: 4px 0 28px rgb(18 32 46 / 9%);
+}
+.workspace-rail nav > p { color: #cbd5e1; }
+.workspace-toolbar {
+  border-color: color-mix(in srgb, var(--action) 22%, white);
+  padding-block: .5rem;
+}
+.workspace-toolbar > div:first-child { min-width: 0; }
+.workspace-toolbar > div:last-child { flex-shrink: 0; }
+.workspace-surface button[data-variant="primary"]:enabled {
+  background-color: var(--action);
+}
+.workspace-surface button[data-variant="primary"]:enabled:hover {
+  background-color: color-mix(in srgb, var(--action) 83%, black);
+}
+.workspace-surface .card-base {
+  border-color: color-mix(in srgb, var(--action) 18%, white);
+}
+.workspace-surface main { overflow-wrap: anywhere; }
+.workspace-surface main :is(th, td) { overflow-wrap: normal; }
+@media (max-width: 639px) {
+  .workspace-toolbar { column-gap: .375rem; }
+  .workspace-toolbar h1 { line-height: 1.25; }
+  .workspace-toolbar :is(button, a) { min-height: 44px; }
+  .input-base { font-size: 1rem; }
+}
