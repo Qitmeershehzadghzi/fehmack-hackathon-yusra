@@ -1,3 +1,4 @@
+import sahulatRoutes from './sahulat.routes.js';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import authRoutes from './auth.routes.js';
@@ -27,5 +28,7 @@ router.use('/items', itemRoutes);
 router.use('/users', userRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/upload', uploadRoutes);
+
+router.use(sahulatRoutes);
 
 export default router;

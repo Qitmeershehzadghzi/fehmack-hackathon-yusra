@@ -1,9 +1,7 @@
 import axios from 'axios';
 
-export const TOKEN_KEY = 'nexus_token';
+export const TOKEN_KEY = 'sahulat_token';
 
-// VITE_API_URL may be the API origin (https://api.example.com) or the full
-// base (https://api.example.com/api). Normalise both into a single baseURL.
 const normalizeBaseUrl = (value) => {
   const raw = (value || '').trim();
   if (!raw) return '/api';
@@ -18,13 +16,12 @@ const normalizeBaseUrl = (value) => {
 
 export const API_BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_URL);
 
-// Origin that serves uploaded files, e.g. https://my-api.vercel.app
 export const API_ORIGIN = /^https?:\/\//i.test(API_BASE_URL)
   ? API_BASE_URL.replace(/\/api$/i, '')
   : '';
 
-// Uploads come back as "/uploads/<file>"; on a separately deployed frontend
-// that relative path would resolve to the frontend host, so prefix the API.
+export const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL || '').trim() || API_ORIGIN || undefined;
+
 export const resolveAssetUrl = (url) => {
   if (!url) return '';
   if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
@@ -49,21 +46,26 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
     const payload = error.response?.data;
+    const hasSession = Boolean(localStorage.getItem(TOKEN_KEY));
 
-    if (status === 401) {
+    // Expired or revoked JWT: clear the session so protected routes redirect to login.
+    if (status === 401 && hasSession) {
       localStorage.removeItem(TOKEN_KEY);
-      window.dispatchEvent(new Event('nexus:logout'));
+      window.dispatchEvent(new Event('sahulat:logout'));
     }
 
-    const message =
-      payload?.message ||
-      (error.code === 'ERR_NETWORK'
-        ? 'Cannot reach the server. Is the backend running?'
-        : error.message || 'Something went wrong');
+    const isBlob = payload instanceof Blob;
 
-    const err = new Error(message);
+    const err = new Error(
+      (!isBlob && payload?.message) ||
+        (error.code === 'ERR_NETWORK'
+          ? 'Cannot reach the server. Check that the API is running.'
+          : error.code === 'ECONNABORTED'
+          ? 'The request timed out. Please try again.'
+          : error.message || 'Something went wrong')
+    );
     err.status = status;
-    err.details = payload?.details;
+    err.details = isBlob ? null : payload?.details;
     return Promise.reject(err);
   }
 );

@@ -58,10 +58,10 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.get('/', (_req, res) => {
   res.json({
     success: true,
-    name: 'Hackathon API',
+    name: 'Sahulat API',
     docs: '/api/health',
     ready: '/api/ready',
-    endpoints: ['/api/auth', '/api/items', '/api/users', '/api/dashboard', '/api/upload'],
+    endpoints: ['/api/auth', '/api/services', '/api/bookings', '/api/wallet', '/api/notifications', '/api/admin/stats'],
   });
 });
 

@@ -16,7 +16,7 @@ export default function NotFound() {
         to="/"
         className="mt-6 inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700"
       >
-        Back to dashboard
+        Back to home
       </Link>
     </div>
   );

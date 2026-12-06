@@ -13,7 +13,8 @@ export const notFound = (req, _res, next) => {
 };
 
 // eslint-disable-next-line no-unused-vars
-export const errorHandler = (err, _req, res, _next) => {
+export const errorHandler = (err, _req, res, next) => {
+  if (res.headersSent || res.destroyed) return next(err);
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Server error';
   let details = err.details || null;

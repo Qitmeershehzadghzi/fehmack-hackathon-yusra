@@ -1,3 +1,4 @@
+import { disconnectUser } from '../services/realtime.js';
 import { User } from '../models/User.js';
 import { Item } from '../models/Item.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -41,6 +42,7 @@ export const updateUser = asyncHandler(async (req, res) => {
   if (isActive !== undefined) user.isActive = isActive;
 
   await user.save();
+  if (role || isActive === false) disconnectUser(user._id);
   res.json({ success: true, message: 'User updated', data: { user } });
 });
 
@@ -55,6 +57,7 @@ export const deleteUser = asyncHandler(async (req, res) => {
 
   await Item.deleteMany({ owner: user._id });
   await user.deleteOne();
+  disconnectUser(user._id);
 
   res.json({ success: true, message: 'User and their records deleted' });
 });

@@ -16,8 +16,8 @@ router
   .patch(
     [
       body('name').optional().trim().isLength({ min: 2, max: 60 }),
-      body('role').optional().isIn(['user', 'admin']),
-      body('isActive').optional().isBoolean(),
+      body('role').optional().isIn(['customer', 'provider', 'admin', 'user']),
+      body('isActive').optional().isBoolean().toBoolean(),
     ],
     validate,
     updateUser
