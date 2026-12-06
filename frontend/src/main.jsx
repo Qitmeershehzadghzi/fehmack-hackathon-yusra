@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { LanguageProvider } from './context/LanguageContext';
 import App from './App';
+import InstallAppBanner from './components/InstallAppBanner';
 import './index.css';
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -24,6 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <AuthProvider>
             <NotificationProvider>
               <App />
+              <InstallAppBanner />
             </NotificationProvider>
           </AuthProvider>
         </ToastProvider>
