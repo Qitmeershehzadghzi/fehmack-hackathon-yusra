@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
+import rateLimit from 'express-rate-limit';
 import { body, header, param, query } from 'express-validator';
 import { protect, authorize } from '../middleware/auth.js';
 import { validate } from '../middleware/error.js';
@@ -23,6 +24,12 @@ import { ApiError } from '../utils/ApiError.js';
 import { getPagination, paginated, searchFilter } from '../utils/pagination.js';
 
 const router = Router();
+const assistantLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 8,
+  keyGenerator: (req) => String(req.user._id),
+  message: { success: false, message: 'Please wait a minute before asking again.' },
+});
 const provider = authorize('provider');
 const customer = authorize('customer', 'user');
 const admin = authorize('admin');
@@ -72,7 +79,7 @@ router.post('/bookings/:id/verify-otp', protect, provider, id,
 router.get('/bookings/:id/messages', protect, participants, id, validate, listBookingMessages);
 router.post('/bookings/:id/messages', protect, participants, id,
   body('text').isString().bail().trim().isLength({ min: 1, max: 500 }), validate, sendBookingMessage);
-router.post('/assistant/query', protect,
+router.post('/assistant/query', protect, assistantLimit,
   body('query').isString().bail().trim().isLength({ min: 1, max: 300 }), validate, assistantQuery);
 
 router.get('/wallet', protect, customer, getWallet);

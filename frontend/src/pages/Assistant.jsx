@@ -18,11 +18,17 @@ export default function Assistant() {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [budget, setBudget] = useState('');
+  const recommendations = result?.recommendations || [];
+  const visibleMatches = budget === ''
+    ? recommendations
+    : recommendations.filter((service) => service.price <= Number(budget));
 
   const runQuery = async (text) => {
     const q = (text ?? query).trim();
-    if (!q) return;
+    if (!q || loading) return;
     setLoading(true);
+    setResult(null);
     try {
       const data = await assistantApi.query(q);
       setResult(data);
@@ -54,18 +60,17 @@ export default function Assistant() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="card-base p-6">
+      <div className="rounded-3xl border border-slate-700 bg-gradient-to-br from-slate-950 via-indigo-950 to-teal-950 p-6 text-white shadow-card sm:p-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-300/15 text-teal-200">
             <Bot className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-xl font-extrabold sm:text-2xl">
               Sahulat Bilingual Service Assistant
             </h2>
-            <p className="text-xs text-slate-500">
-              Ask in English, Urdu, or Roman Urdu — powered by database Smart Match (rule-based,
-              never invents prices or medical advice).
+            <p className="mt-1 text-sm text-slate-300">
+              Describe the job in English, Urdu or Roman Urdu. Compare verified services and listed prices.
             </p>
           </div>
         </div>
@@ -80,12 +85,14 @@ export default function Assistant() {
           <input
             type="text"
             value={query}
+            aria-label="Describe the service you need"
+            maxLength={300}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="e.g. Mera AC cooling nahi kar raha..."
-            className="input-base flex-1"
+            className="input-base flex-1 text-slate-900"
           />
           <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={handleVoice} title="Voice input">
+            <Button type="button" variant="outline" onClick={handleVoice} disabled={loading} title="Voice input">
               <Mic className="h-4 w-4" />
             </Button>
             <Button type="submit" loading={loading}>
@@ -100,6 +107,7 @@ export default function Assistant() {
             <button
               key={prompt}
               type="button"
+              disabled={loading}
               onClick={() => {
                 setQuery(prompt);
                 runQuery(prompt);
@@ -110,6 +118,9 @@ export default function Assistant() {
             </button>
           ))}
         </div>
+        <p className="mt-4 text-xs text-slate-300">
+          Your request may be processed by Gemini for category matching. Leave out names, addresses and medical details.
+        </p>
       </div>
 
       {result && (
@@ -118,15 +129,25 @@ export default function Assistant() {
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-600">
                 <Sparkles className="h-3.5 w-3.5" />
-                {result.mode} match · Category: {result.detectedCategory}
+                {result.mode === 'gemini' ? 'Gemini-assisted match' : 'Smart Match'} · {result.detectedCategory}
               </span>
             </div>
             <p className="mt-2 text-sm font-medium text-slate-800">{result.reply}</p>
+            {recommendations.length > 0 && (
+              <label className="mt-4 block max-w-xs text-sm font-semibold text-slate-700">
+                Maximum budget (PKR)
+                <input type="number" min="0" value={budget} onChange={(e) => setBudget(e.target.value)}
+                  placeholder="Any budget" className="input-base mt-1" />
+              </label>
+            )}
           </div>
 
-          {result.recommendations?.length > 0 && (
+          {recommendations.length > 0 && visibleMatches.length === 0 && (
+            <p className="text-sm text-slate-600">None of the suggested services fit this budget.</p>
+          )}
+          {visibleMatches.length > 0 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {result.recommendations.map((svc, idx) => (
+              {visibleMatches.map((svc, idx) => (
                 <div key={svc._id} className="card-base flex flex-col justify-between p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">

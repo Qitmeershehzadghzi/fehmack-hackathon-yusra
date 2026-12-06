@@ -13,9 +13,9 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'h-9 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-11 px-5 text-sm gap-2 rounded-lg',
+  sm: 'min-h-9 px-3 text-xs gap-1.5 rounded-xl',
+  md: 'min-h-10 px-4 text-sm gap-2 rounded-xl',
+  lg: 'min-h-11 px-5 text-sm gap-2 rounded-xl',
 };
 
 export default function Button({

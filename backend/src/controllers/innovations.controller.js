@@ -4,6 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { searchFilter } from '../utils/pagination.js';
 import { rankServices } from '../services/smartMatch.js';
+import { classifyWithGemini } from '../services/geminiIntent.js';
 import {
   MAX_OTP_ATTEMPTS,
   OTP_TTL_MS,
@@ -257,12 +258,12 @@ export const assistantQuery = asyncHandler(async (req, res) => {
   const queryText = String(req.body.query || '').trim();
   if (!queryText) throw ApiError.badRequest('Please enter a service request');
 
-  const { category, matchedKeyword } = classifyAssistantIntent(queryText);
-  let items = await fetchRankedServices({ category: category || undefined });
-  if (items.length === 0 && category) {
-    items = await fetchRankedServices({});
-  }
-
+  const fallback = classifyAssistantIntent(queryText);
+  const classified = await classifyWithGemini(queryText);
+  const usedGemini = classified === 'home' || classified === 'health';
+  const category = usedGemini ? classified : fallback.category;
+  const matchedKeyword = category === fallback.category ? fallback.matchedKeyword : '';
+  const items = await fetchRankedServices({ category: category || undefined });
   const topMatches = items.slice(0, 3);
   const isHealth = category === 'health';
   const reply = topMatches.length
@@ -274,7 +275,7 @@ export const assistantQuery = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     data: {
-      mode: 'rule-based',
+      mode: usedGemini ? 'gemini' : 'rule-based',
       detectedCategory: category || 'all',
       reply,
       recommendations: topMatches,

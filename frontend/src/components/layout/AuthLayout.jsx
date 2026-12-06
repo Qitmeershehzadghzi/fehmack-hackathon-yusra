@@ -9,8 +9,8 @@ const HIGHLIGHTS = [
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="flex min-h-screen bg-white">
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-slate-900 p-12 lg:flex">
+    <div className="flex min-h-screen bg-slate-50">
+      <div className="market-hero relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 lg:flex">
         <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-teal-500/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
 
@@ -57,7 +57,7 @@ export default function AuthLayout({ title, subtitle, children }) {
       </div>
 
       <div className="flex w-full flex-col justify-center px-5 py-10 sm:px-10 lg:w-1/2 lg:px-16">
-        <div className="mx-auto w-full max-w-md animate-fade-in">
+        <div className="mx-auto w-full max-w-lg animate-fade-in rounded-3xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <Link to="/" className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-brand-600">
@@ -70,7 +70,7 @@ export default function AuthLayout({ title, subtitle, children }) {
             </Link>
           </div>
 
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{title}</h2>
           <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
           <div className="mt-7">{children}</div>
         </div>

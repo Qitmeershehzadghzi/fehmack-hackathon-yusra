@@ -112,7 +112,7 @@ export default function DashboardLayout() {
       : 'Sahulat');
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="workspace-surface min-h-screen" data-role={role}>
       {open && (
         <div
           className="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm lg:hidden"
@@ -142,7 +142,7 @@ export default function DashboardLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={t('Main navigation')}>
+        <nav className="workspace-nav flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={t('Main navigation')}>
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {t(role)} {t('workspace')}
           </p>
@@ -212,7 +212,7 @@ export default function DashboardLayout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
+            <div className="workspace-heading min-w-0">
               <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                 {t(pageTitle)}
               </h1>
@@ -274,7 +274,7 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-7 lg:py-9">
           <Outlet />
         </main>
       </div>

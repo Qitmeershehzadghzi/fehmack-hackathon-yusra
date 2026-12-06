@@ -62,7 +62,7 @@ export default function Landing() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-slate-900">
+      <section className="market-hero relative overflow-hidden">
         <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" />
 
@@ -73,7 +73,7 @@ export default function Landing() {
               Home &amp; healthcare services across Karachi
             </span>
 
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
+            <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-6xl">
               Trusted home &amp; health services,
               <span className="bg-gradient-to-r from-teal-300 to-brand-300 bg-clip-text text-transparent">
                 {' '}
@@ -95,13 +95,9 @@ export default function Landing() {
                 </Button>
               </Link>
               <Link to={isAuthenticated ? '/dashboard' : '/register'}>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white/20 bg-white/5 text-white hover:bg-white/10"
-                >
+                <span className="inline-flex h-11 items-center rounded-xl border border-white/25 bg-white/5 px-5 text-sm font-semibold text-white transition hover:bg-white/15">
                   {isAuthenticated ? 'Go to dashboard' : 'Become a provider'}
-                </Button>
+                </span>
               </Link>
             </div>
 
@@ -123,7 +119,7 @@ export default function Landing() {
 
           {/* Lifecycle preview */}
           <div className="relative mx-auto w-full max-w-md">
-            <div className="rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur">
+            <div className="rounded-3xl border border-white/20 bg-slate-950/35 p-5 shadow-2xl backdrop-blur sm:p-7">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
