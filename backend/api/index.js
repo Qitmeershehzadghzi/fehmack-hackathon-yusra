@@ -7,6 +7,7 @@ export default async function handler(req, res) {
     await connectDB();
   } catch (error) {
     res.statusCode = 503;
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ success: false, message: 'Database unavailable' }));
   }

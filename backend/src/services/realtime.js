@@ -1,15 +1,12 @@
 import { Server } from 'socket.io';
 import { authenticateToken } from '../middleware/auth.js';
-import { env } from '../config/env.js';
 
 let io;
 const room = (id) => 'user:' + id;
 
 export function attachRealtime(server) {
   io = new Server(server, {
-    cors: { origin: env.clientOrigins },
-    allowRequest: (req, done) => done(null,
-      !req.headers.origin || env.clientOrigins.includes(req.headers.origin)),
+    cors: { origin: '*' },
   });
 
   io.use(async (socket, next) => {

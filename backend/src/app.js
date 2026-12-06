@@ -14,24 +14,7 @@ app.set('query parser', 'simple');
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-const isAllowedOrigin = (origin) => {
-  if (env.clientOrigins.includes(origin)) return true;
-  if (!env.allowVercelPreviews) return false;
-  try {
-    const { protocol, hostname } = new URL(origin);
-    return protocol === 'https:' && (hostname === 'vercel.app' || hostname.endsWith('.vercel.app'));
-  } catch {
-    return false;
-  }
-};
-
-app.use(
-  cors({
-    // No origin = same-origin, curl, or a native app.
-    origin: (origin, callback) => callback(null, !origin || isAllowedOrigin(origin)),
-    credentials: true,
-  })
-);
+app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 

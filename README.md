@@ -7,7 +7,7 @@ Sahulat is a home and health services marketplace built on React, Express, Socke
 1. Use Node.js 22+ and a MongoDB replica set, such as MongoDB Atlas. For local MongoDB, start it with `--replSet rs0` and run `rs.initiate()` once in mongosh. Booking and wallet writes require transactions.
 2. In `backend`, run `npm ci`. Configure the existing `.env` using `.env.example`. Set `MONGODB_URI`, a strong `JWT_SECRET`, `DEMO_PASSWORD` for seeding, and `ADMIN_INVITE_CODE` for admin registration. Set the three Cloudinary values to enable document uploads.
 3. In `backend`, run `npm run seed` then `npm run dev`. Serve Socket.IO from this long-running Node process. The Vercel function is REST-only.
-4. In a separate terminal, run `npm ci` and `npm run dev` in `frontend`. Open `http://localhost:5173`. The Vite proxy forwards the API and Socket.IO. For separate deployments set the frontend `VITE_API_URL` and backend `CLIENT_URL`.
+4. In a separate terminal, run `npm ci` and `npm run dev` in `frontend`. Open `http://localhost:5173`. The Vite proxy forwards the API and Socket.IO. For separate deployments set the frontend `VITE_API_URL`. REST and Socket.IO accept all origins.
 5. Sign in with `customer@sahulat.test`, `provider@sahulat.test`, `admin@sahulat.test` or `applicant@sahulat.test`. The password is the local `DEMO_PASSWORD` used at first seed. The first provider has two synthetic verified listings. Use the applicant and a synthetic PDF or image to demonstrate verification.
 
 ## API and real-time contract
